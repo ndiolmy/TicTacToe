@@ -1,6 +1,6 @@
 // Define timer to exit on fix time instead of fix prof 
-#define TIMER
-   //#define MAXPROF 10
+//#define TIMER
+#define MAXPROF 4
 
 /*
 Cours Initiation Ã  l'IA, Sup Aero, JM Alliot
@@ -22,16 +22,17 @@ in core dumps. Be Warned and Check!
 #include <stdbool.h>
 
 #ifndef SIZEX
-#define SIZEX 7
+#define SIZEX 3
 #endif
 #ifndef SIZEY
-#define SIZEY 6
+#define SIZEY 3
 #endif
+
 
 #define EXIT_ERROR 126
 #define MAXV INT16_MAX
 #define WIN (MAXV-1)
-#define BWIN (WIN-SIZEX*SIZEY)
+#define BWIN (WIN-SIZEX*SIZEY*SIZEX*SIZEY)
 #define GET_OUT 32768
 
 #ifndef NB_BITS
@@ -69,193 +70,6 @@ long int uuid=0;
 #define WHITE 1
 #define BLACK -1
 
-int align_c[] ={0,2,11,101,101,101,101};
-int align_nc[]={0,1,10,100,100,100,100};
-
-/*
-  The evaluation function is far from being perfect.
-  But it looks like it is working OK.
-  Currently we don't return ranking informations */
-int compute(int color,int col1,int col2,
-	    int n11,int n12,int n13,int n21,int n22,int n23) {
-  int v;
-  
-  if (col1==color) {
-    if (n11>=3) return WIN;
-    if (col2==col1) {
-      if ((n11+n21)>=3) return WIN;
-      if ((n11+n12+n13+n21+n22+n23)>=3) return align_c[n11+n21];
-      else return 0;
-    }
-    else {/* col2!=col1 */
-      if (col2==0) {
-	if ((n11+n12+n13+n21+n22+n23)>=3) return align_c[n11];
-	else return 0;
-      }
-      else {/* col2= -color */
-	if ((n11+n12+n13)>=3) v=align_c[n11]; else v=0;
-	if ((n21+n22+n23)>=3) v-=align_nc[n21];
-	return v;
-      }
-    }
-  }
-  /* Here we know that (col1 != color) */
-  if (col2==color) {
-    if (n21>=3) return WIN;
-    if (col1==0) {
-	if ((n11+n12+n13+n21+n22+n23)>=3) return align_c[n21];
-	else return 0;
-      }
-    else { /* col1 = -color */
-      if ((n21+n22+n23)>=3) v=align_c[n21]; else v=0;
-      if ((n11+n12+n13)>=3) v-=align_nc[n11];
-      return v;
-    }
-  }
-  /* Here we know that (col1 != color) && (col2 != color) */
-  if ((n11+n12+n13+n21+n22+n23)>=3) return -align_nc[n11+n21];
-  else return 0;
-}
-int eval_new(int x,int y,int color,int tab[SIZEX][SIZEY]) {
-  int d,i,j,n,col,n11,n12,n13,n21,n22,n23,col1,col2;
-  int v,ev=0;
-  /* For y search only below 
-     col is always +1 or -1, alignmnent never stops on empty square
-   */
-  n=0;
-  if (y!=0) {
-    col=tab[x][y-1];
-    for (j=y-1;j>=max(0,y-3);j--)
-      if (tab[x][j]==col) n++; else break;
-    if ((col==color)&&(n>=3)) return WIN;
-    if ((n+(SIZEY-y))>=4) {
-      if (col==color) ev+=align_c[n];else ev-=align_nc[n];
-    }
-  }
-  
-  /* For x search right and left */
-  n11=0;n12=0;n13=0;col1=0;
-  if (x!=(SIZEX-1)) {
-    i=x+1;
-    col1=tab[i][y];
-    if (col1!=0) {
-      for (;i<=min(SIZEX-1,x+3);i++)
-	if (tab[i][y]==col1) n11++;
-	else break;}
-    for (;i<=min(SIZEX-1,x+3);i++)
-      if (tab[i][y]==0) n12++;
-      else if (tab[i][y]==col1) n13++;
-      else break;
-  }
-  n21=0;n22=0;n23=0;col2=0;
-  if (x!=0) {
-    i=x-1;
-    col2=tab[i][y];
-    if (col2!=0) {
-      for (;i>=max(0,x-3);i--)
-	if (tab[i][y]==col2) n21++;
-	else break;}
-    for (;i>=max(0,x-3);i--)
-      if (tab[i][y]==0) n22++;
-      else if (tab[i][y]==col2) n23++;
-      else break;
-  }
-  v=compute(color,col1,col2,n11,n12,n13,n21,n22,n23);
-  if (v==WIN) return v;
-  ev+=v;
-
-  
-  /* First diagonal above and below */
-  n11=0;n12=0;n13=0;col1=0;
-  for (d=1;d<=3;d++) {
-    i=x+d;j=y+d;
-    if ((i>=SIZEX)||(j>=SIZEY)) break;
-    if (d==1) {col1=tab[i][j];if (col1==0) break;}
-    if (tab[i][j]==col1) n11++; else break;
-  }
-  for (;d<=3;d++) {
-    i=x+d;j=y+d;
-    if ((i>=SIZEX)||(j>=SIZEY)) break;
-    if (tab[i][j]==0) n12++;
-    else if (tab[i][j]==col1) n13++; else break;
-  }
-  n21=0;n22=0;n23=0;col2=0;
-  for (d=1;d<=3;d++) {
-    i=x-d;j=y-d;
-    if ((i<0)||(j<0)) break;
-    if (d==1) {col2=tab[i][j];if (col2==0) break;}
-    if (tab[i][j]==col2) n21++; else break;
-  }
-  for (;d<=3;d++) {
-    i=x-d;j=y-d;
-    if ((i<0)||(j<0)) break;
-    if (tab[i][j]==0) n22++;
-    else if (tab[i][j]==col2) n23++; else break;
-  }
-  v=compute(color,col1,col2,n11,n12,n13,n21,n22,n23);
-  if (v==WIN) return v;
-  ev+=v;
-
-  
-  /* Second diagonal below and above*/
-  n11=0;n12=0;n13=0;col1=0;
-  for (d=1;d<=3;d++) {
-    i=x+d;j=y-d;
-    if ((i>=SIZEX)||(j<0)) break;
-    if (d==1) {col1=tab[i][j];if (col1==0) break;}
-    if (tab[i][j]==col1) n11++; else break;
-  }
-  for (;d<=3;d++) {
-    i=x+d;j=y-d;
-    if ((i>=SIZEX)||(j<0)) break;
-    if (tab[i][j]==0) n12++;
-    else if (tab[i][j]==col1) n13++; else break;
-  }
-  n21=0;n22=0;n23=0;col2=0;
-  for (d=1;d<=3;d++) {
-    i=x-d;j=y+d;
-    if ((i<0)||(j>=SIZEY)) break;
-    if (d==1) {col2=tab[i][j];if (col2==0) break;}
-    if (tab[i][j]==col2) n21++; else break;
-  }
-  for (;d<=3;d++) {
-    i=x-d;j=y+d;
-    if ((i<0)||(j>=SIZEY)) break;
-    if (tab[i][j]==0) n22++;
-    else if (tab[i][j]==col2) n23++; else break;
-  }
-  v=compute(color,col1,col2,n11,n12,n13,n21,n22,n23);
-  if (v==WIN) return v;
-  ev+=v;
-  /* All done */
-  return ev;
-}
-
-
-void printboard(int tab[SIZEX][SIZEY]) {
-  int i,j;
-  for (j=SIZEY-1;j>=0;j--) {
-    for(i=0;i<SIZEX;i++) 
-      switch (tab[i][j]) {
-      case EMPTY: printf(" .");break;
-      case WHITE: printf(" O");break;
-      case BLACK: printf(" X");break;
-      }
-    printf("\n");
-  }
-  for (i=0;i<SIZEX;i++) printf(" %d",i);
-  printf("\n");
-}
-
-int indx[SIZEX];
-void init_index()
-{
-  int i;
-  for (i=0;i<SIZEX;i++) {
-    indx[i]=(SIZEX-1)/2+((i+1)/2*(2*(i%2)-1));
-  }
-}
-
 struct
 __attribute__((packed))
 _hash_type 
@@ -282,6 +96,32 @@ uint64_t rand_v()
     ((uint64_t)lrand48());
 }
 
+void print_board(int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
+  int count1 = 0;
+  int count2 = 0;
+  fprintf(stderr,"-------------\n");
+  for (int x=0;x<9;x++){
+    fprintf(stderr,"|");
+    for (int y=0;y<9;y++) {
+      int i = x/3, j = y/3, k = x%3, l = y%3;
+      if (tab[i][j][k][l] == 0) fprintf(stderr,".");
+      if (tab[i][j][k][l] == 1) fprintf(stderr,"X");
+      if (tab[i][j][k][l] == -1) fprintf(stderr,"O");
+      count1++;
+      if (count1 == 3) {
+        count1 = 0; 
+        fprintf(stderr,"|");
+      }  
+    }
+    fprintf(stderr,"\n");  
+    count2++;
+      if (count2 == 3) {
+        count2 = 0; 
+        fprintf(stderr,"-------------\n");
+      }  
+  }
+}
+
 void init_hash()
 {
   int i,j;
@@ -296,7 +136,7 @@ void init_hash()
   turn_hashv=rand_v();
 }
 
-void check_hash(uint64_t hv,int tab[SIZEX][SIZEY])
+/*void check_hash(uint64_t hv,int tab[SIZEX][SIZEY])
 {
   uint64_t hv2=init_hashv;
   int x,y;
@@ -305,8 +145,8 @@ void check_hash(uint64_t hv,int tab[SIZEX][SIZEY])
       if (tab[x][y]==WHITE) hv2^=hashesw[x][y];
       else if (tab[x][y]==BLACK) hv2^=hashesb[x][y];
   if (hv2!=hv) {
-    printf("%ld %lx %lx\n",uuid,hv,hv2);
-    printboard(tab);
+    fprintf(stderr,"%ld %lx %lx\n",uuid,hv,hv2);
+    print_board(tab);
     exit(-1);
   }
 }
@@ -330,7 +170,7 @@ int retrieve_v_hash(uint64_t hv,int dist,int *v_inf,int *v_sup,int *bmove)
     return false;
   }
   return false;
-}
+}*/
 
 void store_v_hash_both(uint64_t hv,int v,int dist,int base,int move)
 {
@@ -368,135 +208,196 @@ void store_v_hash(uint64_t hv,int alpha,int beta,int g,
     };
 }
 
-int eval(int color,
-	 int tab[SIZEX][SIZEY], int* best) {
-  
+int id_eval[9][3] = {
+  {0,1,2}, {0,3,6}, {2,5,8}, {6,7,8},{1,4,7},{3,4,5},{0,4,8},{2,4,6}
+};
+
+int eval(int big_sqr[SIZEX][SIZEY]) {
+  int countw = 0, countb = 0, res=0, a=0;
+  for (int x=0;x<SIZEX;x++) {
+    for (int y=0;y<SIZEY;y++) {
+      if (big_sqr[x][y]==1) countw++;
+      if (big_sqr[x][y]==-1) countb++;
+    }
+  }
+
+  for (int i=0;i<9;i++) {
+    for (int j=0;j<3;j++) {
+      int kx = id_eval[i][j]/3, ky =  id_eval[i][j]%3;
+      a = a + big_sqr[kx][ky];
+    }
+    if (a==2) res = res + 5;
+    if (a==-2) res = res - 5;
+    a=0;
+  }
+
+  res = res + countw - countb;
+
+  return res;
 }
 
-void play(int x,int y,int color,
-	  int tab[SIZEX][SIZEY],int first[SIZEX]) {
-  tab[x][y]=color;
-  first[x]++;
+void play(int xs,int ys,int xb,int yb,int color,
+	  int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
+  tab[xb][yb][xs][ys]=color;
 }
-void unplay(int x,int y,
-	  int tab[SIZEX][SIZEY],int first[SIZEX]) {
-  first[x]--;
-  tab[x][y]=EMPTY;
+void unplay(int xs,int ys,int xb,int yb,
+	  int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
+  tab[xb][yb][xs][ys]=EMPTY;
 }
 
+int id_test[9][4][3]={
+    {{0,1,2},{0,3,6},{0,4,8},{-1,-1,-1}},
+    {{0,1,2},{1,4,7},{-1,-1,-1},{-1,-1,-1}},
+    {{0,1,2},{2,5,8},{2,4,6},{-1,-1,-1}},
+    {{3,4,5},{0,3,6},{-1,-1,-1},{-1,-1,-1}},
+    {{3,4,5},{1,4,7},{0,4,8},{2,4,6}},
+    {{3,4,5},{2,5,8},{-1,-1,-1},{-1,-1,-1}},
+    {{6,7,8},{0,3,6},{-1,-1,-1},{-1,-1,-1}},
+    {{6,7,8},{1,4,7},{-1,-1,-1},{-1,-1,-1}},
+    {{6,7,8},{2,5,8},{0,4,8},{-1,-1,-1}},
+};
+
+bool ttt(int sqr[SIZEX][SIZEY],int* wcolor, int x, int y)  {
+    int c = 3*x + y;
+    for (int i=0;i<4;i++) {
+        int k0 = id_test[c][i][0];
+        if (k0 == -1) return false;
+        int k1 = id_test[c][i][1];
+        int k2 = id_test[c][i][2];
+        int x0 = k0/3, y0 = k0%3;
+        int x1 = k1/3, y1 = k1%3;
+        int x2 = k2/3, y2 = k2%3;
+        if ((sqr[x0][y0] == sqr[x1][y1]) && (sqr[x0][y0] == sqr[x2][y2]) && (sqr[x0][y0] != 0)) {
+          if (sqr[x0][y0] == 1) {
+            *wcolor = 1 ; }
+          else {
+            *wcolor = -1;}
+          return true;}
+    }
+    return false;
+  }
+
+
+bool win(int big_sqr[SIZEX][SIZEY], int* wcolor,int old_x,int old_y) {
+  return ttt(big_sqr,wcolor,old_x,old_y);
+}
+
+void complete(int big_sqr[SIZEX][SIZEY],int* wcolor,int old_x,int old_y) {
+      if (big_sqr[old_x][old_y] == 0)  {
+        if (*wcolor == WHITE) big_sqr[old_x][old_y] = 1; else big_sqr[old_x][old_y] = -1;
+      } 
+}
+
+
+
+bool full(int sqr[SIZEX][SIZEY]) {
+  for (int xs=0;(xs<SIZEX);xs++) {
+    for (int ys=0;(ys<SIZEY);ys++) {
+      if (sqr[xs][ys]==0) return false;
+    }
+  }
+  return true;
+}
+
+void copy(int src[SIZEX][SIZEY], int dst[SIZEX][SIZEY]) {
+  for (int x = 0; x <SIZEX; x++)
+    for (int y=0; y < SIZEY; y++)
+      dst[x][y] = src[x][y];
+}
 
 int best_move;
 int alpha_beta(int alpha,int beta,int color,int depth,
-	       int tab[SIZEX][SIZEY],int first[SIZEX],
+	       int tab[SIZEX][SIZEY][SIZEX][SIZEY],int big_sqr[SIZEX][SIZEY],int xb, int yb,
 	       int maxdepth,int base,uint64_t hv)
 {
-  int ev;
-  int v_inf,v_sup,bmove=-1,lmove=-1,best;
-  bool do_bmove,do_retrieve=false;
-
-  uuid++;
-  /* If position has already been evaluated, return evaluation 
-     or update bounds */
-  /*  check_hash(hv);*/
   int a=alpha,b=beta;
-  if (retrieve_v_hash(hv,maxdepth-depth,&v_inf,&v_sup,&bmove)) {
-    if (depth==base) {best_move=bmove;}
-    if (v_inf==v_sup) return v_inf; /* Exact evaluation */
-    if (v_inf>=b) return v_inf; /* Beta cut */
-    if (v_sup<=a)  return v_sup; /* Alpha cut */
-    a=max(a,v_inf);
-    b=min(b,v_sup);
-    do_retrieve=true;
-  }
-  
-  /* Test first if there is a winning move; 
-     if there is one, store evaluation and return 
-     else compute simultaneously the evaluation of the position
-     If retrieve has been done, we don't need to test for a win
-  */
-  if ((!do_retrieve)||(depth==maxdepth)) {
-    int v = eval(color,tab,first,&best);
-    ev=v;
-    if (abs(v)==WIN) {
-      if (v>0) v=v-depth;else v=v+depth;
-      if (depth==base) best_move= best;
-      store_v_hash_both(hv,v,maxdepth-depth,base,best);
-      return v;
-    }
-  }
-
-
-/* If no move is a win and there is only one move left, it's a draw */
-  if (depth==(SIZEX*SIZEY-1)) {
-    /* if depth=base we need to know which move it is */
-    if (depth==base) {
-      for (int x=0;x<SIZEX;x++)
-	if (first[x]!=SIZEY) {best_move=x;break;}
-    }
-    return 0;
-  }
-  
   /* Leaf but not end of game. Return evaluation of the position. */
-  if (depth==maxdepth) return ev;
+  if (depth>=maxdepth) return eval(big_sqr);
   
-  /* Classical alpha-beta */
-  if ((bmove!=-1)&&(first[bmove]<SIZEY)) do_bmove = true; else do_bmove=false;
-
   int g;
+  int wcolor;
   if (color==WHITE) g=-MAXV; else g=MAXV;
-  for (int ix=0;ix<SIZEX;ix++) {
-    int x;
-    if (do_bmove) {
-      if (ix==0) x=bmove;
-      else {x=indx[ix-1];if (bmove==x) {x=indx[ix];do_bmove=false;}}
-    }
-    else x=indx[ix];
-    int y=first[x];
-    if (y<SIZEY) {
-      play(x,y,color,tab,first);
-      int v;
-      if (color==WHITE) {
-	v=alpha_beta(a,b,-color,depth+1,tab,first,maxdepth,base,
-		     hv^hashesw[x][y]);
-      }
-      else {
-	v=alpha_beta(a,b,-color,depth+1,tab,first,maxdepth,base,
-		     hv^hashesb[x][y]);
-      }
-      unplay(x,y,tab,first);
-      if (get_out) return GET_OUT;
-      
-      if (color==WHITE) {
-	if (v>g) {
-	  lmove=x;
-	  if (base==depth) best_move=x;
-	}
-	g=max(g,v);
-	a=max(a,g);
-	if (g>=b) break; /* Beta cut */
-      }
-      else {
-	if (v<g) {
-	  if (base==depth) best_move=x;
-	  lmove=x;
-	}
-	g=min(g,v);
-	b=min(b,g);
-	if (g<=a) break; /* Alpha cut */
+
+  int backup[SIZEX][SIZEY];
+  copy(big_sqr, backup);
+  bool playable_in_xb_yb = !full(tab[xb][yb]);
+  
+  for (int xB=0; (xB<SIZEX)&&(a<=b); xB++) {
+    for (int yB=0; (yB<SIZEY)&&(a<=b); yB++) {
+      if (playable_in_xb_yb && (xB!=xb || yB!=yb) && (big_sqr[xb][yb] == 0)) continue;
+      for (int xs=0;(xs<SIZEX)&&(a<=b);xs++) {
+        for (int ys=0;(ys<SIZEY)&&(a<=b);ys++) {
+          if (tab[xB][yB][xs][ys] == 0) {
+            play(xs,ys,xB,yB,color,tab);
+            if (ttt(tab[xB][yB],&wcolor,xs,ys)) {
+              complete(big_sqr,&wcolor,xB,yB);
+              if (win(big_sqr,&wcolor,xB,yB)) {
+                unplay(xs,ys,xB,yB,tab);
+                copy(backup, big_sqr);
+                if (color==WHITE) return WIN-depth;
+                else return -WIN+depth;
+              }
+            }
+            int v;
+            if (color==WHITE) {
+              v=alpha_beta(a,b,-color,depth+1,tab,big_sqr,xs,ys,maxdepth,base,hv);
+            }
+            else {
+              v=alpha_beta(a,b,-color,depth+1,tab,big_sqr,xs,ys,maxdepth,base,hv);
+            }
+            unplay(xs,ys,xB,yB,tab);
+            copy(backup, big_sqr);            
+          
+            if (get_out) return GET_OUT;
+          
+            if (color==WHITE) {
+              if (v>g) {
+              //lmove=x;
+              if (base==depth) best_move=xs+ys*3+xB*3*3+yB*3*3*3;
+              }
+              g=max(g,v);
+              a=max(a,g);
+            }
+            else {
+              if (v<g) {
+              if (base==depth) best_move=xs+ys*3+xB*3*3+yB*3*3*3;
+              //lmove=x;
+              }
+              g=min(g,v);
+              b=min(b,g);
+            }
+          }
+        }
       }
     }
   }
-  store_v_hash(hv,alpha,beta,g,maxdepth-depth,base,lmove);
+  //store_v_hash(hv,alpha,beta,g,maxdepth-depth,base,lmove);
   return g;
   }
 
 int main(int argc,char **argv)
 {
-  int tab[SIZEX][SIZEY]={EMPTY};
-  int first[SIZEX]={0};;
+  
+  int tab[SIZEX][SIZEY][SIZEX][SIZEY];
+  int big_sqr[SIZEX][SIZEY];
 
-
-  int ret,maxdepth,move,base,old_best_move;
+  for (int i=0;i<SIZEX;i++) {
+    for (int j=0;j<SIZEY;j++) {
+      for (int k=0;k<SIZEX;k++) {
+        for (int l=0;l<SIZEY;l++) {
+          tab[i][j][k][l] = 0;
+        }
+      }
+      big_sqr[i][j] = 0;
+    }
+  }
+  
+  int maxdepth,base,old_best_move;
+  int move_xs=0,move_ys=0;
+  int xs = 1, ys = 1, xb, yb;
+  int wcolor;
+  int ret;
+  int count = 0;
   clock_t time,otime;
   double ftime;
   uint64_t hv;
@@ -504,18 +405,19 @@ int main(int argc,char **argv)
 
 #ifdef TIMER
   if (argc!=3) {
-    printf("usage: a.out <color> <time_by_move>\n");
+    fprintf(stderr,"usage: a.out <color> <time_by_move>\n");
     exit(-1);
   }
 #else
-  if (argc!=2) {
-    printf("usage: a.out <color>\n");
+  if (argc<2) {
+    fprintf(stderr,"usage: a.out <color>\n");
     exit(-1);
   }
 #endif
   player = atoi(argv[1]);
+  if (player==2) player=-1;
   if ((player!=WHITE)&&(player!=BLACK)) {
-    printf("Color must be -1 or 1\n");
+    fprintf(stderr,"Color must be -1 or 1 and is %d\n",player);
     exit(-1);
   }
 #ifdef TIMER
@@ -524,13 +426,13 @@ int main(int argc,char **argv)
   struct sigaction sa;
   struct itimerval timer;
   if ((limit_time<1.)||(limit_time>60.0)) {
-    printf("Time must be >=1 and <=60 seconds\n");
+    fprintf(stderr,"Time must be >=1 and <=60 seconds\n");
     exit(-1);
   }
 
   timei=(int)limit_time;
   timef=limit_time-timei;
-  printf("timef=%f timei=%f\n",timef,timei);
+  fprintf(stderr,"timef=%f timei=%f\n",timef,timei);
 
   bzero(&timer,sizeof(timer));
   bzero(&sa,sizeof(sa));
@@ -541,7 +443,7 @@ int main(int argc,char **argv)
     exit(-1);
   }
 #endif
-  init_index();
+
   init_hash();
 
   hv=init_hashv;
@@ -565,60 +467,138 @@ int main(int argc,char **argv)
       }
 #endif
       do {
-	maxdepth++;
-	best_move=-1;
-	get_out=false;
-	ret=alpha_beta(-MAXV,MAXV,WHITE,base,tab,first,maxdepth,base,hv);
-	time=clock()-otime;
-	ftime=(double)time/(double)CLOCKS_PER_SEC;
-	printf("best_move=%d ret=%d base=%d maxdepth=%d time=%f\n",
-	       best_move,ret,base,maxdepth,ftime);
-	/* If the previous best_move is searched first in the alphabeta
-	   and best_move has been updated we use the current search  */
-	if (best_move==-1) best_move=old_best_move; else old_best_move=best_move;
-	/* If the previous best_move is not searched first in the alphabeta 
-	   we discard completely the current search : */
-	//      if (get_out) best_move=old_best_move; else old_best_move=best_move;
-	if (best_move==-1) {printf("error best_move\n");exit(EXIT_ERROR);}
-	if (first[best_move]>=SIZEY) {printf("error SIZEY\n");exit(EXIT_ERROR);}
+        maxdepth++;
+        best_move=-1;
+        get_out=false;
+        fprintf(stderr,"Starting with base=%d maxdepth=%d\n",
+              base,maxdepth);
+        ret=alpha_beta(-MAXV,MAXV,WHITE,base,tab,big_sqr,xs,ys,maxdepth,base,hv);
+        time=clock()-otime;
+        ftime=(double)time/(double)CLOCKS_PER_SEC;
+        fprintf(stderr,"best_move=%d ret=%d base=%d maxdepth=%d time=%f\n",
+              best_move,ret,base,maxdepth,ftime);
+        if (ret==GET_OUT) best_move=old_best_move; else old_best_move=best_move;
+        if (best_move==-1) {fprintf(stderr,"error best_move\n");exit(EXIT_ERROR);}
       }
 #ifndef TIMER
       while (((maxdepth-base)<MAXPROF)&&
-	     (maxdepth<(SIZEX*SIZEY-1))&&
+	     (maxdepth<(SIZEX*SIZEY*SIZEX*SIZEY-1))&&
 	     (ret<BWIN));
 #else
-      while ((!get_out)&&
-	     (maxdepth<(SIZEX*SIZEY-1))&&
-	     (ret<BWIN));
+      while ((!get_out)&&(ret<BWIN));
       /* Disarm timer */
       timer.it_value.tv_sec=0;
       timer.it_value.tv_usec=0;
       setitimer(ITIMER_REAL,&timer,NULL);
 #endif
-      ret=eval_new(best_move,first[best_move],WHITE,tab);
-      tab[best_move][first[best_move]]=WHITE;
-      hv^=hashesw[best_move][first[best_move]];
-      first[best_move]++;
-      printf("My move:%d\n",best_move);
-      printboard(tab);
+      // Jouer le coup
+      xs=best_move%3;
+      ys=((best_move-xs)/3)%3 ;
+      xb=((((best_move-xs)/3)-ys)/3)%3 ;
+      yb=((((((best_move-xs)/3)-ys)/3)-xb)/3)%3;
+      tab[xb][yb][xs][ys] = WHITE;
+      if (ttt(tab[xb][yb],&wcolor,xs,ys)) {
+          complete(big_sqr,&wcolor,xb,yb);
+      }  
+      //hv^=hashesw[best_move][first[best_move]];
+      fprintf(stderr,"[");
+          for (int i=0;i<SIZEX;i++){
+            fprintf(stderr,"[");
+            for (int j=0;j<SIZEY;j++) {
+              fprintf(stderr,"%d, ",big_sqr[i][j]);
+            }
+            fprintf(stderr,"], ");
+          }
+      fprintf(stderr,"]\n");
+      fprintf(stderr,"My move:%d %d(big square), %d %d(small square)\n",xb,yb,xs,ys);
+      print_board(tab);
+      printf("%d\n", yb*1000+(2-xb)*100+ys*10+(2-xs));
+      fflush(stdout);
       base++;
-      if (ret==WIN) break;
+      if (win(big_sqr,&wcolor,xb,yb)) {fprintf(stderr,"The game is over : you lost !") ; break;}
     }
     player=1;
     while (true) {
-      printf("Your move:");
-      int ret=scanf("%d",&move);
-      if ((ret!=EOF)&&(move>=0)&&(move<SIZEX)&&(first[move]<SIZEY)) {
-	ret=eval_new(move,first[move],BLACK,tab);
-	tab[move][first[move]]=BLACK;
-	hv^=hashesb[move][first[move]];
-	first[move]++;
-	base++;
-	break;
+      /*if ((xs==1) && (ys==1) && (count<1)) {
+        fprintf(stderr,"Your first move :\n");
+        int num;
+        scanf("%d",&num);
+        fprintf(stderr,"First move received %d\n:",num);
+        int x1= num/1000;
+        int y1= (num%1000)/100;
+        int x2 = (num% 100)/ 10;
+        int y2 =  num%  10;
+        
+        move_xs=2-y2;
+        move_ys=x2;
+        tab[2-y1][x1][move_xs][move_ys] = WHITE;
+      }*/
+      count++;
+      fprintf(stderr,"Count=%d\n:",count);
+      /*if (full(tab[xs][ys])) {
+          fprintf(stderr,"The square is full, choose a new square to play :");
+          int num;
+          scanf("%d",&num);
+          int x1= num/1000;
+          int y1= (num%1000)/100;
+          xs    = (num% 100)/ 10;
+          ys    =  num%  10;
       }
+      if (big_sqr[xs][ys] != 0) {
+          fprintf(stderr,"The square is already won, choose a new square to play :");
+          int num;
+          scanf("%d",&num);
+          int x1= num/1000;
+          int y1= (num%1000)/100;
+          xs    = (num% 100)/ 10;
+          ys    =  num%  10;
+      } */
+      //if (count != 1) {
+        fprintf(stderr,"Your move :\n");
+        int num;
+        scanf("%d",&num);
+        fprintf(stderr,"Move received by program :%d\n",num);
+        int x1  =  num/1000;
+        int y1  = (num%1000)/100;
+        int x2 = (num% 100)/ 10;
+        int y2 =  num%  10;
+        move_xs=2-y2;
+        move_ys=x2;
+        fprintf(stderr,"move_xs:%d move_ys:%d\n",move_xs,move_ys);
+        tab[2-y1][x1][move_xs][move_ys] = BLACK;
+      //}
+      /*while (true) {
+        if (tab[xs][ys][move_xs][move_ys] == 0) {tab[xs][ys][move_xs][move_ys] = BLACK; break;}
+        fprintf(stderr,"The play is not possible ! Choose a new move :");
+        int num;
+        scanf("%d",&num);
+        int x1  =  num/1000;
+        int y1  = (num%1000)/100;
+        move_xs = (num% 100)/ 10;
+        move_ys =  num%  10;
+      }*/
+      if (ttt(tab[2-y1][x1],&wcolor,move_xs,move_ys)) {
+          complete(big_sqr,&wcolor,xs,ys);
+      }  
+      fprintf(stderr,"[");
+      for (int i=0;i<SIZEX;i++){
+        fprintf(stderr,"[");
+        for (int j=0;j<SIZEY;j++) {
+          fprintf(stderr,"%d, ",big_sqr[i][j]);
+        }
+        fprintf(stderr,"], ");
+      }
+      fprintf(stderr,"]\n");
+	      // hv^=hashesb[move][first[move]];
+	      base++;
+	      break;
     }
-    printboard(tab);
-    if (ret==WIN) break;
+    
+    print_board(tab);
+    if (win(big_sqr,&wcolor,xs,ys)) {fprintf(stderr,"The game is over : you won !"); break;}
+    xs = move_xs;
+    ys = move_ys;
   }
   exit(0);
 }
+
