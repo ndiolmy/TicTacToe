@@ -453,15 +453,11 @@ int main(int argc,char **argv)
       }
       count++;
       
-        if ((big_sqr[xs][ys]!=0) || full(tab[xs][ys])) {
-          fprintf(stderr,"Choose a new square : ");
-          //flush_stdin();
-          scanf("%d %d",&xs,&ys);
-        }
-        fprintf(stderr,"Your move : ");
        
-        scanf("%d %d",&move_xs,&move_ys);
-        tab[xs][ys][move_xs][move_ys]= BLACK;
+      fprintf(stderr,"Your move : ");
+       
+      scanf("%d %d",&move_xs,&move_ys);
+      tab[xs][ys][move_xs][move_ys]= BLACK;
         
       if (ttt(tab[xs][ys],&wcolor,move_xs,move_ys)) {
           complete(big_sqr,&wcolor,xs,ys);
