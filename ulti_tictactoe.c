@@ -2,9 +2,6 @@
 #define TIMER
 //define MAXPROF 4
 
-/*
-Cours Initiation Ã  l'IA, Sup Aero, JM Alliot
-*/
 /* Compile with:
 gcc -W -Wall -O3 p4_iter_hash_bmove.c
 The program uses __attribute__((packed)) to reduce the global size
@@ -72,9 +69,9 @@ long int uuid=0;
 
 
 
-void print_board(int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
-  int count1 = 0;
-  int count2 = 0;
+void print_board(int tab[SIZEX][SIZEY][SIZEX][SIZEY]) { //construction of the board which is an array(9x9) representing
+  int count1 = 0;										//the 9 big squares(3x3) and each of them has 9 little squares(1x1)
+  int count2 = 0;										//beware the indices start at 0!
   fprintf(stderr,"-------------\n");
   for (int x=0;x<9;x++){
     fprintf(stderr,"|");
@@ -99,15 +96,15 @@ void print_board(int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
 }
 
 
-int id_eval[9][3] = {
+int id_eval[9][3] = {												//array of the winning positions for a 3x3 square
   {0,1,2}, {0,3,6}, {2,5,8}, {6,7,8},{1,4,7},{3,4,5},{0,4,8},{2,4,6}
 };
 
-int eval(int big_sqr[SIZEX][SIZEY],int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
-  int res=0, a=0;
+int eval(int big_sqr[SIZEX][SIZEY],int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {//evaluation function of a position which considers :
+  int res=0, a=0;														 
   for (int x=0;x<SIZEX;x++) {
     for (int y=0;y<SIZEY;y++) {
-      if (big_sqr[x][y]==1) res = res + 5 ;
+      if (big_sqr[x][y]==1) res = res + 5 ;								 //the number of big squares won 
       if (big_sqr[x][y]==-1) res = res - 5;
     }
   }
@@ -117,26 +114,26 @@ int eval(int big_sqr[SIZEX][SIZEY],int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
       int kx = id_eval[i][j]/3, ky =  id_eval[i][j]%3;
       a = a + big_sqr[kx][ky];
     }
-    if (a==2) res = res + 20;
+    if (a==2) res = res + 20;											 //if there are two big squares won in a winning positions
     if (a==-2) res = res - 20;
     a=0;
   }
 
-   for (int ix=0;ix<3;ix++) {
-    for (int jx=0;jx<3;jx++) {
-      for (int k=0;k<9;k++) {
-        for (int l=0;l<3;l++) {
-          int kx = id_eval[k][l]/3, ky =  id_eval[k][l]%3;
-          a = a + tab[ix][jx][kx][ky];
-        }
-        if (a==2) res = res + 2;
-        if (a==-2) res = res - 2;
-        a=0;
-      }
-    }
+  for (int ix=0;ix<3;ix++) {
+   for (int jx=0;jx<3;jx++) {
+     for (int k=0;k<9;k++) {
+       for (int l=0;l<3;l++) {
+         int kx = id_eval[k][l]/3, ky =  id_eval[k][l]%3;
+         a = a + tab[ix][jx][kx][ky];
+       }
+       if (a==2) res = res + 2;											 //the numbers of little squares won on the board
+       if (a==-2) res = res - 2;
+       a=0;
+     }
+   }
   }
 
-  if (big_sqr[1][1]==1) res = res + 7;
+  if (big_sqr[1][1]==1) res = res + 7;									 //if the little square at the center of the board is won
   if (big_sqr[1][1]==-1) res = res - 7;
 
   
@@ -144,16 +141,16 @@ int eval(int big_sqr[SIZEX][SIZEY],int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
   return res;
 }
 
-void play(int xs,int ys,int xb,int yb,int color,
+void play(int xs,int ys,int xb,int yb,int color,//make a move on the board
 	  int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
   tab[xb][yb][xs][ys]=color;
 }
-void unplay(int xs,int ys,int xb,int yb,
+void unplay(int xs,int ys,int xb,int yb,		//unmake a move on the board
 	  int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
   tab[xb][yb][xs][ys]=EMPTY;
 }
 
-int id_test[9][4][3]={
+int id_test[9][4][3]={						//array of winning combinations for the 9 squares 
     {{0,1,2},{0,3,6},{0,4,8},{-1,-1,-1}},
     {{0,1,2},{1,4,7},{-1,-1,-1},{-1,-1,-1}},
     {{0,1,2},{2,5,8},{2,4,6},{-1,-1,-1}},
@@ -165,8 +162,8 @@ int id_test[9][4][3]={
     {{6,7,8},{2,5,8},{0,4,8},{-1,-1,-1}},
 };
 
-bool ttt(int sqr[SIZEX][SIZEY],int* wcolor, int x, int y)  {
-    int c = 3*x + y;
+bool ttt(int sqr[SIZEX][SIZEY],int* wcolor, int x, int y)  {//function that returns true if the move(x,y) wins a square
+    int c = 3*x + y;										//wcolor is the value of the winning color
     for (int i=0;i<4;i++) {
         int k0 = id_test[c][i][0];
         if (k0 == -1) return false;

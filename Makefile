@@ -1,12 +1,8 @@
-all: graphuttt.out randuttt.out
+CC = gcc
+CFLAGS =  -W -Wall -O3
 
-graphlib = $(shell ocamlfind query graphics)
-
-randuttt.out: randuttt.c
-	gcc -o randuttt.out randuttt.c
-
-graphuttt.out: graphuttt.ml
-	ocamlopt -w -8 -I $(graphlib)  graphics.cmxa unix.cmxa graphuttt.ml -o graphuttt.out
+mon_programme: ulti_tictactoe.c
+	gcc $(CFLAGS) -o mon_programme ulti_tictacoe.c
 
 clean:
-	rm -f *.out *.o *.cmi *.cmx *~ log* *.s
+	rm -f mon_programme
