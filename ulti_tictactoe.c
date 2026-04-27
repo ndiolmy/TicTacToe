@@ -1,6 +1,6 @@
 // Define timer to exit on fix time instead of fix prof 
-#define TIMER
-//define MAXPROF 4
+//#define TIMER
+#define MAXPROF 7
 
 /* Compile with:
 gcc -W -Wall -O3 p4_iter_hash_bmove.c
@@ -287,11 +287,16 @@ int alpha_beta(int alpha, int beta, int color, int depth,//explores the game tre
     return g;
 }
 
-
+void decode_move(int move, int *xs, int *ys, int *xb, int *yb) {
+    *xs = move % 3;
+    *ys = (move / 3) % 3;
+    *xb = (move / 9) % 3;
+    *yb = (move / 27) % 3;
+}
 
 int main(int argc,char **argv)
 {
-  
+  //initialization
   int tab[SIZEX][SIZEY][SIZEX][SIZEY];
   int big_sqr[SIZEX][SIZEY];
 
@@ -301,7 +306,7 @@ int main(int argc,char **argv)
         for (int l=0;l<SIZEY;l++) {
           tab[i][j][k][l] = 0;
         }
-      }
+      }									
       big_sqr[i][j] = 0;
     }
   }
@@ -334,7 +339,7 @@ int main(int argc,char **argv)
     fprintf(stderr,"Color must be -1 or 1 and is %d\n",player);
     exit(-1);
   }
-#ifdef TIMER
+#ifdef TIMER//set the timer
   double limit_time,timef,timei;
   limit_time=atof(argv[2]);
   struct sigaction sa;
@@ -379,8 +384,8 @@ int main(int argc,char **argv)
 	perror("setitimer:");
 	exit(-1);
       }
-#endif
-      do {
+#endif //robot's move
+      do {//runs the alphabeta to get the best move
         maxdepth++;
         best_move=-1;
         get_out=false;
@@ -405,11 +410,8 @@ int main(int argc,char **argv)
       timer.it_value.tv_usec=0;
       setitimer(ITIMER_REAL,&timer,NULL);
 #endif
-      // Jouer le coup
-      xs=best_move%3;
-      ys=((best_move-xs)/3)%3 ;
-      xb=((((best_move-xs)/3)-ys)/3)%3 ;
-      yb=((((((best_move-xs)/3)-ys)/3)-xb)/3)%3;
+      //plays the move
+      decode_move(best_move,&xs,&ys,&xb,&yb);
       
       tab[xb][yb][xs][ys] = WHITE;
       if (ttt(tab[xb][yb],&wcolor,xs,ys)) {
@@ -417,7 +419,7 @@ int main(int argc,char **argv)
       }  
       //hv^=hashesw[best_move][first[best_move]];
       fprintf(stderr,"[");
-          for (int i=0;i<SIZEX;i++){
+          for (int i=0;i<SIZEX;i++){//prints the big squares
             fprintf(stderr,"[");
             for (int j=0;j<SIZEY;j++) {
               fprintf(stderr,"%d, ",big_sqr[i][j]);
@@ -429,9 +431,9 @@ int main(int argc,char **argv)
       print_board(tab);
       //printf("%d\n", yb*1000+(2-xb)*100+ys*10+(2-xs));
       fflush(stdout);
-      base++;
+      base++;//updates the number of played moves
       if (win(big_sqr,&wcolor,xb,yb)) {fprintf(stderr,"The game is over : you lost !\n") ; break;}
-      bool draw = true;
+      bool draw = true;//to verify if there is a draw
       for (int i=0;i<SIZEX;i++){
         for(int j=0;j<SIZEY;j++){
             if(!full(tab[i][j])) {draw = false;break;}
@@ -441,8 +443,9 @@ int main(int argc,char **argv)
       if(draw) {printf("The game is a draw\n");break;}
     }
     player=1;
+    //human's move
     while (true) {
-        if ((xs==1) && (ys==1) && (count<1)) {
+        if ((xs==1) && (ys==1) && (count<1)) {//to get the first move
         fprintf(stderr,"Your first move : ");
       
         scanf("%d %d",&xs,&ys);
