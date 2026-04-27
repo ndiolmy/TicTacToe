@@ -12,6 +12,8 @@
 #define WHITE 1
 #define BLACK -1
 
+extern int id_eval[9][3];
+
 bool ttt(int sqr[SIZEX][SIZEY],int* wcolor, int x, int y);
 
 bool win(int big_sqr[SIZEX][SIZEY], int* wcolor,int old_x,int old_y);

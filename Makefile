@@ -1,8 +1,9 @@
 CC = gcc
 CFLAGS =  -W -Wall -O3
+SRCS = main.c rules.c eval.c search.c board.c
 
-ttt: ulti_tictactoe.c
-	gcc $(CFLAGS) -o ttt ulti_tictactoe.c
+ttt: $(SRCS)
+	$(CC) $(CFLAGS) -o ttt $(SRCS)
 
 clean:
 	rm -f ttt

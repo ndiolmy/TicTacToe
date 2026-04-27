@@ -1,5 +1,22 @@
 #include "rules.h"
 #include <stdio.h>
+#include "board.h"
+
+int id_eval[9][3] = {												//array of the winning positions for a 3x3 square
+  {0,1,2}, {0,3,6}, {2,5,8}, {6,7,8},{1,4,7},{3,4,5},{0,4,8},{2,4,6}
+};
+
+int id_test[9][4][3]={						//array of winning combinations for the 9 squares 
+    {{0,1,2},{0,3,6},{0,4,8},{-1,-1,-1}},
+    {{0,1,2},{1,4,7},{-1,-1,-1},{-1,-1,-1}},
+    {{0,1,2},{2,5,8},{2,4,6},{-1,-1,-1}},
+    {{3,4,5},{0,3,6},{-1,-1,-1},{-1,-1,-1}},
+    {{3,4,5},{1,4,7},{0,4,8},{2,4,6}},
+    {{3,4,5},{2,5,8},{-1,-1,-1},{-1,-1,-1}},
+    {{6,7,8},{0,3,6},{-1,-1,-1},{-1,-1,-1}},
+    {{6,7,8},{1,4,7},{-1,-1,-1},{-1,-1,-1}},
+    {{6,7,8},{2,5,8},{0,4,8},{-1,-1,-1}},
+};
 
 bool ttt(int sqr[SIZEX][SIZEY],int* wcolor, int x, int y)  {//function that returns true if the move(x,y) wins a square
     int c = 3*x + y;										//wcolor is the value of the winning color

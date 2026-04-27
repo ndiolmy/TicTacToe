@@ -1,5 +1,7 @@
 #include "eval.h"
 #include <stdio.h>
+#include "rules.h"
+
 
 
 int eval(int big_sqr[SIZEX][SIZEY],int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {//evaluation function of a position which considers :
@@ -35,7 +37,7 @@ int eval(int big_sqr[SIZEX][SIZEY],int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {//evalu
    }
   }
 
-  if (big_sqr[1][1]==1) res = res + 7;									 //if the little square at the center of the board is won
+  if (big_sqr[1][1]==1) res = res + 7;									 //if little squares in the big square of the center are won
   if (big_sqr[1][1]==-1) res = res - 7;
 
   

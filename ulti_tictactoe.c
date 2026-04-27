@@ -4,6 +4,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include "board.h"
+#include "rules.h"
+#include "eval.h"
+#include "search.h"
 
 #ifndef SIZEX
 #define SIZEX 3
