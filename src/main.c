@@ -69,6 +69,7 @@ int main(int argc,char **argv)
   int xs = 1, ys = 1, xb, yb;
   int wcolor;
   int ret;
+  int free_move=0;
   int count = 0;
   clock_t time,otime;
   double ftime;
@@ -143,19 +144,31 @@ int main(int argc,char **argv)
     //human's move
     while (true) {
         if ((xs==1) && (ys==1) && (count<1)) {//to get the first move
-        fprintf(stderr,"Your first move : ");
+        fprintf(stderr,"Choose your big square : ");
       
         scanf("%d %d",&xs,&ys);
         
       }
       count++;
       
-       
-      fprintf(stderr,"Your move : ");
-       
-      scanf("%d %d",&move_xs,&move_ys);
-      tab[xs][ys][move_xs][move_ys]= BLACK;
+      if((big_sqr[xs][ys]!=0) || (full(tab[xs][ys]))) {
+		  printf("forced big square is won or full ! Choose your big square");
+		  
+		  fprintf(stderr,"Your big square : ");
+		  scanf("%d %d",&xs,&ys);
+		  
+		  fprintf(stderr,"Your move : ");
+		  scanf("%d %d",&move_xs,&move_ys);free_move++; break;
+      }
         
+      if(free_move==0) { 
+		  fprintf(stderr,"Your move : ");
+		   
+		  scanf("%d %d",&move_xs,&move_ys);
+		  tab[xs][ys][move_xs][move_ys]= BLACK;break;
+	  }
+      free_move = 0;
+      
       if (ttt(tab[xs][ys],&wcolor,move_xs,move_ys)) {
           complete(big_sqr,&wcolor,xs,ys);
       }  
