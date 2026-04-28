@@ -117,6 +117,4 @@ Some features could not be implemented or still need improvement:
 - Some game rules are not fully enforced yet
 - The player can still perform certain illegal moves
 
-## Author
 
-Ultimate Tic-Tac-Toe AI project in C
