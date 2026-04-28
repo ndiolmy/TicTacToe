@@ -47,6 +47,46 @@ void decode_move(int move, int *xs, int *ys, int *xb, int *yb) {
     *yb = (move / 27) % 3;
 }
 
+void read_move_ssq(int* xs,int* ys) {
+	while (1) {
+				printf("Enter move for small square (x y between 0 and 2): ");
+
+				if (scanf("%d %d", xs, ys) != 2) {
+					fprintf(stderr, "Error: you must enter 2 integers\n");
+					while (getchar() != '\n'); // clear buffer
+					continue;
+				}
+
+				if (*xs < 0 || *xs > 2 || *ys < 0 || *ys > 2) {
+					fprintf(stderr, "Error: values must be between 0 and 2\n");
+					continue;
+				}
+
+			break;
+	}		
+}
+
+void read_move_bsq(int* xs,int* ys) {
+	while (1) {
+				printf("Enter move for big square (x y between 0 and 2): ");
+
+				if (scanf("%d %d", xs, ys) != 2) {
+					fprintf(stderr, "Error: you must enter 2 integers\n");
+					while (getchar() != '\n'); // clear buffer
+					continue;
+				}
+
+				if (*xs < 0 || *xs > 2 || *ys < 0 || *ys > 2) {
+					fprintf(stderr, "Error: values must be between 0 and 2\n");
+					continue;
+				}
+
+			break;
+	}		
+}
+
+
+
 int main(int argc,char **argv)
 {
   //initialization
@@ -144,27 +184,22 @@ int main(int argc,char **argv)
     //human's move
     while (true) {
         if ((xs==1) && (ys==1) && (count<1)) {//to get the first move
-        fprintf(stderr,"Choose your big square : ");
-      
-        scanf("%d %d",&xs,&ys);
+			read_move_bsq(&xs,&ys);
+    }
         
-      }
+      
       count++;
       
       if((big_sqr[xs][ys]!=0) || (full(tab[xs][ys]))) {
 		  printf("forced big square is won or full ! Choose your big square");
+		  read_move_bsq(&xs,&ys);
+		  read_move_ssq(&move_xs,&move_ys);break;
 		  
-		  fprintf(stderr,"Your big square : ");
-		  scanf("%d %d",&xs,&ys);
 		  
-		  fprintf(stderr,"Your move : ");
-		  scanf("%d %d",&move_xs,&move_ys);free_move++; break;
-      }
+	   }
         
       if(free_move==0) { 
-		  fprintf(stderr,"Your move : ");
-		   
-		  scanf("%d %d",&move_xs,&move_ys);
+		  read_move_ssq(&move_xs,&move_ys);
 		  tab[xs][ys][move_xs][move_ys]= BLACK;break;
 	  }
       free_move = 0;
