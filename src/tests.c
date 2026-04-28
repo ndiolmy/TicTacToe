@@ -12,9 +12,20 @@
 #define WHITE 1
 #define BLACK -1
 
+int tests_passed =0;
+int tests_failed= 0;
 
-int tests_passed = 0;
-int tests_failed = 0;
+#define TEST(name, cond) \
+	do {\
+		if (cond){\
+			printf("OK %s\n",name);\
+			tests_passed++;}\
+		else {\
+			printf("FAIL %s\n", name);\
+			tests_failed++;}\
+	}while(0)
+	
+	
 
 void init_tab(int tab[SIZEX][SIZEY][SIZEX][SIZEY]) {
     for (int i=0;i<SIZEX;i++)
