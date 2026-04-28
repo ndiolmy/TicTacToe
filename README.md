@@ -2,66 +2,85 @@
 
 ## Description
 
-Ce projet implémente une version du jeu Ultimate Tic-Tac-Toe avec une intelligence artificielle basée sur l’algorithme Alpha-Beta Pruning.
+This project implements a version of the Ultimate Tic-Tac-Toe game with an artificial intelligence based on the Alpha-Beta Pruning algorithm.
 
-L’IA joue contre un humain en utilisant une recherche minimax optimisée avec une profondeur contrôlée.
+The AI plays against a human using an optimized minimax search with controlled depth.
 
-## Fonctionnalités
+## Features
 
-- Jeu Ultimate Tic-Tac-Toe (3x3 de grilles 3x3)
-- IA avec alpha-beta pruning
-- Profondeur max : MAXPROF = 6 (modifiable mais attention temps de calcul exponentiel!)
-- Évaluation heuristique
-- Détection victoire / match nul
-- Interface console
+- Ultimate Tic-Tac-Toe game (3x3 grid of 3x3 boards)
+- AI using alpha-beta pruning
+- Maximum search depth: MAXPROF = 6 (modifiable, but beware of exponential computation time!)
+- Heuristic evaluation function
+- Win / draw detection
+- Console-based interface
 
 ## Architecture
 
-- board.h / board.c : gestion du plateau
-- rules.h / rules.c : règles du jeu
-- eval.h / eval.c : fonction d’évaluation
-- search.h / search.c : alpha-beta pruning
--main.c : programme principal
-- tests.c : tests des règles de jeu
+- board.h / board.c: board management
+- rules.h / rules.c: game rules
+- eval.h / eval.c: evaluation function
+- search.h / search.c: alpha-beta pruning
+- main.c: main program
+- tests.c: game rule tests
 
 ## Compilation
 
 make
 
-ou :
+or:
 
 gcc -Wall -W -O3 -Iinclude -o ttt src/main.c src/board.c src/rules.c src/eval.c src/search.c
 
-## Exécution
+## Execution
 
 ./ttt <color>
 
 color:
-- 1  -> IA joue blanc (donc commence)
-- -1 -> IA joue noir (donc joue en 2e)
-- 2  -> équivalent à -1
+- 1  -> AI plays white (starts first)
+- -1 -> AI plays black (plays second)
+- 2  -> equivalent to -1
 
 ## Gameplay
 
-Le joueur entre des coups sous forme :
-coordonnées de 0 à 2 pour les grands et petits carrés, avec pour les deux comme origines le coin en haut à gauche
-x_big_square y_big_square(choix du grand carré au premier coup ou cas de liberté) x_small_square y_small_square
+The player enters moves as follows:
+coordinates from 0 to 2 for both big and small squares, with the origin at the top-left corner.
 
-L’IA calcule son meilleur coup via alpha-beta.
+x_big_square y_big_square (choice of big square on first move or when free)  
+x_small_square y_small_square
 
-## Constantes
+Example:  
+0 0 1 1 → play in the center of the top-left big square  
+1 1 → play in the center of the forced big square (when applicable)
 
-MAXPROF = 6 (modifiable)
-SIZEX = 3
-SIZEY = 3
-WHITE = 1
-BLACK = -1
+The AI computes its best move using alpha-beta pruning.
 
-## Fin de partie
+## Constants
 
-- victoire détectée via win()
-- match nul si toutes les cases sont pleines
+MAXPROF = 6 (modifiable)  
+SIZEX = 3  
+SIZEY = 3  
+WHITE = 1  
+BLACK = -1  
 
-## Auteur
+## End of Game
 
-Projet Ultimate Tic-Tac-Toe avec IA alpha-beta en C
+- victory detected via `win()`
+- draw when all squares are filled
+
+## ⚠️ Limitations & Improvements
+
+Some features could not be implemented or still need improvement:
+
+### ⏱️ Timer
+- A time limit system for AI moves was planned
+- Not implemented due to reliance on Linux-specific functions (e.g., signals, alarms)
+- Portability issues on Windows (MSYS2 / MinGW)
+
+### Game Rules (Player Side)
+- Some game rules are not fully enforced yet
+- The player can still perform certain illegal moves
+
+## Author
+
+Ultimate Tic-Tac-Toe AI project in C
