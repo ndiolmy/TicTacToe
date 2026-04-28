@@ -6,6 +6,42 @@ This project implements a version of the Ultimate Tic-Tac-Toe game with an artif
 
 The AI plays against a human using an optimized minimax search with controlled depth.
 
+## 🎯 Ultimate Tic-Tac-Toe Rules
+
+Ultimate Tic-Tac-Toe is played on a **3x3 grid of Tic-Tac-Toe boards**.
+<img width="148" height="256" alt="image" src="https://github.com/user-attachments/assets/da1ba82c-e1f9-4440-96b8-b5af0ec299f7" />
+
+
+
+### 🎮 How to Play
+
+1. The first player can play in **any big square**, at any position.
+2. The position played inside a small board determines the **next big square** where the opponent must play.
+
+👉 Example:
+- If a player plays in position `(1,2)` inside a small board  
+- The opponent must play in the big square `(1,2)`
+
+
+### 🚫 Special Rule (Freedom Move)
+
+If the required big square is:
+- already **won**
+- or completely **full**
+
+👉 Then the player can play in **any other available big square**
+
+### 🏆 Winning the Game
+
+- Winning a small board gives control of the corresponding big square
+- To win the game, a player must align **3 big squares** (like classic Tic-Tac-Toe)
+
+
+### ⚖️ Draw
+
+- The game is a draw if all boards are filled without a global winner
+
+
 ## Features
 
 - Ultimate Tic-Tac-Toe game (3x3 grid of 3x3 boards)
