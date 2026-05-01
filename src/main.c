@@ -51,9 +51,17 @@ void read_move_ssq(int* xs,int* ys) {
 	while (1) {
 				printf("Enter move for small square (x y between 0 and 2): ");
 
-				if (scanf("%d %d", xs, ys) != 2) {
+				char buffer[100];
+				fgets(buffer, sizeof(buffer),stdin);
+				int extra=0;
+				
+				if (sscanf(buffer,"%d %d %n",xs,ys,&extra) != 2) {
 					fprintf(stderr, "Error: you must enter 2 integers\n");
-					while (getchar() != '\n'); // clear buffer
+					continue;
+				}
+				
+				if (buffer[extra]!='\0' && buffer[extra]!='\n') {
+					fprintf(stderr, "Error: too many inputs\n");
 					continue;
 				}
 
@@ -70,9 +78,17 @@ void read_move_bsq(int* xs,int* ys) {
 	while (1) {
 				printf("Enter move for big square (x y between 0 and 2): ");
 
-				if (scanf("%d %d", xs, ys) != 2) {
+				char buffer[100];
+				fgets(buffer, sizeof(buffer),stdin);
+				int extra=0;
+				
+				if (sscanf(buffer,"%d %d %n",xs,ys,&extra) != 2) {
 					fprintf(stderr, "Error: you must enter 2 integers\n");
-					while (getchar() != '\n'); // clear buffer
+					continue;
+				}
+				
+				if (buffer[extra]!='\0' && buffer[extra]!='\n') {
+					fprintf(stderr, "Error: too many inputs\n");
 					continue;
 				}
 

@@ -62,7 +62,7 @@ If the required big square is:
 
 ## Compilation
 
-make
+make ttt
 
 or:
 
